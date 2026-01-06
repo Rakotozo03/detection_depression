@@ -1,0 +1,186 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+
+% Configuration des marges
+\geometry{margin=2.5cm}
+
+% Configuration des liens hypertextes
+\hypersetup{
+	colorlinks=true,
+	linkcolor=blue,
+	filecolor=magenta,      
+	urlcolor=cyan,
+}
+
+% Informations du document
+\title{Rapport de Projet : Détection de la Dépression Étudiante par Réseaux de Neurones}
+\author{RAKOTOMALALA Herizo Jean de la Croix}
+\date{\today}
+
+\begin{document}
+	
+	\maketitle
+	
+	\section{Introduction du Problème}
+	
+	La dépression chez les étudiants est un problème de santé mentale de plus en plus préoccupant. Les jeunes adultes en milieu universitaire font face à des pressions académiques, sociales et personnelles intenses qui peuvent contribuer au développement de troubles dépressifs. Selon l'OMS, la dépression est la principale cause d'incapacité dans le monde, et les étudiants constituent une population particulièrement vulnérable.
+	
+	L'objectif de ce projet est de développer un modèle de machine learning capable d'identifier les étudiants à risque de dépression en se basant sur divers facteurs démographiques, académiques et comportementaux. Une détection précoce pourrait permettre une intervention rapide et un meilleur accompagnement des étudiants en difficulté.
+	
+	\section{Présentation du Dataset}
+	
+	\subsection{Source}
+	Le dataset utilisé provient de Kaggle et est intitulé "Student Depression Dataset". Il a été collecté via des enquêtes anonymes menées dans plusieurs universités.
+	
+	\subsection{Description}
+	Le dataset contient des informations sur les étudiants incluant :
+	\begin{itemize}
+		\item Données démographiques (âge, genre)
+		\item Informations académiques (pression académique, satisfaction des études)
+		\item Comportements (habitudes de sommeil, alimentation)
+		\item Facteurs psychologiques (antécédents familiaux, idées suicidaires)
+	\end{itemize}
+	
+	Chaque ligne représente un étudiant, et les colonnes décrivent différents aspects de sa vie et de son état mental.
+	
+	\subsection{Taille}
+	Le dataset comporte initialement 27902 lignes et 18 colonnes. Après nettoyage (suppression des valeurs manquantes et aberrantes), nous avons travaillé sur 27902 observations complètes.
+	
+	\subsection{Type}
+	Le dataset est un mélange de :
+	\begin{itemize}
+		\item Variables numériques continues (âge, pression académique, CGPA)
+		\item Variables catégorielles (genre, ville, domaine d'études)
+		\item Variables binaires (antécédents familiaux, idées suicidaires)
+	\end{itemize}
+	
+	La variable cible est binaire : \texttt{Depression} (0 = Non dépressif, 1 = Dépressif).
+	
+	\section{Justification du Choix}
+	
+	\subsection{Pourquoi un réseau de neurones ?}
+	Les réseaux de neurones sont particulièrement adaptés pour ce problème car :
+	\begin{itemize}
+		\item Ils peuvent modéliser des relations non linéaires complexes entre les variables
+		\item La dépression résulte d'une interaction multifactorielle que les modèles linéaires peinent à capturer
+		\item Ils gèrent bien les mélanges de types de données (numériques et catégorielles après prétraitement)
+	\end{itemize}
+	
+	\subsection{Pourquoi le Monte Carlo Dropout ?}
+	L'estimation d'incertitude est cruciale dans un contexte médical :
+	\begin{itemize}
+		\item Elle permet de quantifier la confiance du modèle dans ses prédictions
+		\item Les prédictions avec forte incertitude peuvent être signalées pour examen humain
+		\item Cela évite de prendre des décisions critiques basées sur des prédictions peu fiables
+	\end{itemize}
+	
+	\subsection{Pourquoi cette architecture spécifique ?}
+	L'architecture à 3 couches cachées avec Dropout a été choisie après plusieurs expérimentations :
+	\begin{itemize}
+		\item Les architectures plus simples sous-performent sur ce problème complexe
+		\item Les réseaux plus profonds ont tendance à surapprendre avec la taille actuelle du dataset
+		\item Le Dropout (0.5 et 0.3) offre un bon équilibre entre régularisation et capacité d'apprentissage
+	\end{itemize}
+	
+	\section{Analyse Critique}
+	
+	\subsection{Interprétation des Résultats et Courbes}
+	
+	\subsubsection{Performance du modèle}
+	Le modèle atteint une précision de 78.66\% sur l'ensemble de test, avec :
+	\begin{itemize}
+		\item Sensibilité : 84.55\% (détection correcte des cas dépressifs)
+		\item Spécificité : 70.34\% (détection correcte des non-dépressifs)
+		\item F1-Score :82.27 \%
+	\end{itemize}
+	
+	Ces résultats sont satisfaisants mais montrent une légère difficulté à détecter tous les cas positifs (sensibilité pourrait être améliorée).
+	
+	\subsubsection{Analyse des courbes d'apprentissage}
+	Les courbes montrent :
+	\begin{itemize}
+		\item Une bonne convergence sans surapprentissage significatif
+		\item Les courbes d'entraînement et de validation suivent des trajectoires similaires
+		\item La perte diminue régulièrement jusqu'à stabilisation
+	\end{itemize}
+	
+	Cela indique que le modèle généralise bien et que le Dropout contrôle efficacement le surapprentissage.
+	
+	\subsubsection{Analyse de l'incertitude}
+	Le Monte Carlo Dropout révèle que :
+	\begin{itemize}
+		\item [P]\% des prédictions ont une forte incertitude (écart-type > 0.2)
+		\item Ces cas correspondent souvent à des profils atypiques ou subcliniques
+		\item L'incertitude est plus élevée pour les étudiants avec des caractéristiques mixtes
+	\end{itemize}
+	
+	\subsection{Limites du Modèle}
+	
+	\subsubsection{Limites des données}
+	\begin{itemize}
+		\item Subjectivité des auto-évaluations
+		\item Données statiques (pas de suivi temporel)
+		\item Déséquilibre des classes (plus de non-dépressifs)
+	\end{itemize}
+	
+	\subsubsection{Limites techniques}
+	\begin{itemize}
+		\item Difficulté d'interprétation des décisions du modèle
+		\item Architecture relativement simple pour un problème complexe
+		\item Incapacité à capturer les interactions temporelles
+	\end{itemize}
+	
+	\subsubsection{Limites éthiques}
+	\begin{itemize}
+		\item Risque de stigmatisation avec les faux positifs
+		\item Confidentialité des données sensibles
+		\item Nécessité d'une validation clinique
+	\end{itemize}
+	
+	\subsection{Pistes d'Amélioration}
+	
+	\subsubsection{Amélioration des données}
+	\begin{itemize}
+		\item Collecte de données longitudinales (suivi dans le temps)
+		\item Ajout de variables objectives (mesures physiologiques)
+		\item Équilibrage des classes par suréchantillonnage
+	\end{itemize}
+	
+	\subsubsection{Amélioration technique}
+	\begin{itemize}
+		\item Essai d'architectures plus complexes (réseaux récurrents pour données temporelles)
+		\item Utilisation de techniques d'explicabilité (SHAP, LIME)
+		\item Exploration de modèles bayésiens pour meilleure estimation d'incertitude
+	\end{itemize}
+	
+	\subsubsection{Validation et déploiement}
+	\begin{itemize}
+		\item Collaboration avec des professionnels de santé mentale
+		\item Développement d'une interface utilisateur intuitive
+		\item Tests dans un cadre réel avec retour des utilisateurs
+	\end{itemize}
+	
+	\subsubsection{Aspects éthiques}
+	\begin{itemize}
+		\item Mise en place de protocoles de confidentialité
+		\item Système de vérification humaine pour prédictions à haut risque
+		\item Information claire des utilisateurs sur les limites du modèle
+	\end{itemize}
+	
+	\section{Conclusion}
+	
+	Ce projet a démontré la faisabilité d'utiliser les réseaux de neurones avec estimation d'incertitude pour détecter la dépression chez les étudiants. Bien que les résultats soient prometteurs, le modèle présente des limites importantes liées aux données et à l'architecture.
+	
+	Les pistes d'amélioration identifiées, notamment l'enrichissement des données et la collaboration avec des professionnels, pourraient permettre de développer un outil véritablement utile pour la santé mentale étudiante. L'estimation d'incertitude par Monte Carlo Dropout reste un aspect particulièrement précieux pour une utilisation responsable en contexte réel.
+	
+\end{document}
